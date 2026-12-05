@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><head>
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/cienmath-favicon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CienMath | Panel administrativo</title><script src="js/theme.js"></script><link rel="stylesheet" href="css/lobby.css"><link rel="stylesheet" href="css/panel.css">  <link rel="stylesheet" href="css/site-shell.css">
+  <script src="js/site-shell.js" defer></script>
+</head>
+<body data-cm-page="panel" style="visibility:hidden">
+<div data-cm-header></div>
+<main class="panel-main"><div class="panel-aura" aria-hidden="true"></div><div id="panel-admin-mode"><section class="panel-welcome"><p class="kicker">CENTRO DE CONTROL</p><h1>Tu academia, <span>en tus manos.</span></h1><p>Administrá el equipo, organizá los horarios y revisá las reservaciones desde un mismo lugar.</p><div class="panel-warning">ⓘ Los perfiles y las reservaciones solo se guardan en este navegador. No usar información personal real.</div></section>
+<section class="panel-grid" aria-label="Herramientas administrativas">
+<a class="panel-tool" href="profesores.html"><span class="panel-tool-icon">♙</span><span class="panel-tool-eyebrow">GESTIÓN</span><h2>Profesores</h2><p>Crear, editar y administrar el equipo docente.</p><span class="panel-tool-link">Abrir herramienta ↗</span></a>
+<a class="panel-tool" id="panel-my-calendar" href="horarios.html"><span class="panel-tool-icon">▦</span><span class="panel-tool-eyebrow">MI AGENDA</span><h2>Mis horarios</h2><p>Organizá y publicá tus propias clases.</p><span class="panel-tool-link">Abrir calendario ↗</span></a>
+<a class="panel-tool" href="estudiantes.html"><span class="panel-tool-icon">◫</span><span class="panel-tool-eyebrow">VISTA PÚBLICA</span><h2>Reservas</h2><p>Comprobá qué ven los estudiantes y probá una reservación.</p><span class="panel-tool-link">Ver calendario ↗</span></a>
+<a class="panel-tool" href="#panel-reservations"><span class="panel-tool-icon">✉</span><span class="panel-tool-eyebrow">SEGUIMIENTO</span><h2>Solicitudes</h2><p>Consultá las reservaciones confirmadas.</p><span class="panel-tool-link">Ver registros ↓</span></a>
+</section>
+<section class="panel-reservations" id="panel-reservations"><div class="panel-section-heading"><div><p class="kicker">ACTIVIDAD</p><h2>Reservaciones recibidas</h2></div><span id="panel-reservation-count" class="panel-count">0 registros</span></div><div class="panel-table-wrap"><table><thead><tr><th>Referencia</th><th>Estudiante</th><th>Profesor</th><th>Materia</th><th>Clase</th><th>Estado</th></tr></thead><tbody id="panel-reservation-list"></tbody></table><p id="panel-reservation-empty" class="panel-empty">Todavía no hay reservaciones registradas.</p></div><p class="panel-smallprint">Notificaciones por correo y SMS: simuladas, pendientes de conectar. Ningún mensaje se envía desde esta versión.</p></section></div>
+<div id="panel-teacher-mode" hidden>
+<section class="panel-welcome"><p class="kicker">ESPACIO DOCENTE</p><h1>Mis clases, <span>mi calendario.</span></h1><p id="panel-teacher-name"></p><div class="panel-warning">ⓘ Tus horarios y reservas solo se guardan en este navegador y no se sincronizan con otros dispositivos.</div></section>
+<section class="panel-grid panel-teacher-grid" aria-label="Herramientas del profesor">
+<a class="panel-tool" id="panel-teacher-calendar" href="horarios.html"><span class="panel-tool-icon">▦</span><span class="panel-tool-eyebrow">MI AGENDA</span><h2>Mis horarios</h2><p>Creá, organizá y publicá tus clases.</p><span class="panel-tool-link">Abrir calendario ↗</span></a>
+</section></div></main>
+<div data-cm-footer></div>
+<script type="module" src="js/panel.js"></script></body></html>

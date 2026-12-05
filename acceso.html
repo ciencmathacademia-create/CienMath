@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/cienmath-favicon.png">
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CienMath | Acceso del personal</title>
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/lobby.css"><link rel="stylesheet" href="css/acceso.css">
+  <link rel="stylesheet" href="css/site-shell.css">
+  <script src="js/site-shell.js" defer></script>
+</head>
+<body data-cm-page="acceso">
+<div data-cm-header></div>
+<main class="access-main">
+  <div class="access-aura" aria-hidden="true"></div>
+  <section class="access-panel" aria-labelledby="access-title">
+    <p class="kicker">ACCESO DEL PERSONAL</p>
+    <h1 id="access-title">Tu academia, <span>tu espacio.</span></h1>
+    <p class="access-intro">Elegí un perfil para explorar el funcionamiento del panel administrativo y los calendarios docentes.</p>
+    <form id="access-form">
+      <label for="access-profile">Ingresar como</label>
+      <select id="access-profile" required aria-describedby="access-role-hint"></select>
+      <p id="access-role-hint" class="access-hint">El administrador gestiona profesores; cada docente administra sus propios horarios.</p>
+      <button class="cta primary access-submit" type="submit">Entrar al panel <span aria-hidden="true">→</span></button>
+      <p id="access-feedback" role="status" aria-live="polite" class="access-feedback"></p>
+    </form>
+    <div class="access-notice"><strong>Acceso sin conexión al backend.</strong> No se solicitan contraseñas. Elegir un perfil no verifica identidad ni protege datos; la sesión y los horarios se guardan únicamente en este navegador.</div>
+  </section>
+</main>
+<div data-cm-footer></div>
+<script type="module" src="js/acceso.js"></script>
+</body></html>
