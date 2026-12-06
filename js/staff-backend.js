@@ -41,5 +41,10 @@ export const staffApi = Object.freeze({
   classes: async token => (await client.listClasses(token)).map(normalizeClass),
   saveClass: (data, token) => client.saveClass(data, token),
   removeClass: (id, token) => client.removeClass(id, token),
+  cancelClassReservations: async (classId, expectedEnrolled, token) => {
+    const result = await request({action:'reservations.cancelClass', data:{classId, expectedEnrolled}, idToken:token});
+    if (!result || result.ok !== true) throw new Error(result?.error || 'No se pudieron cancelar las reservaciones');
+    return result.data;
+  },
   reservations: async token => (await client.listReservations(token)).map(r=>({...r,subject:subjectLabel(r.subject)}))
 });

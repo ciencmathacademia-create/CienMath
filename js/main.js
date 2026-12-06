@@ -707,13 +707,14 @@ function openEditor(key) {
     $('edit-bachillerato').checked = attrs.bachillerato;
     syncAttributeControls('edit-');
     for (const id of ['edit-group', 'edit-capacity', 'edit-online', 'edit-bachillerato'])
-        $(id).disabled = !!b.booked;
-    $('saveattributes').disabled = !!b.booked;
-    $('togglebooking').textContent = b.booked ? 'Quitar reserva' : 'Marcar como reservada';
-    $('togglebooking').classList.toggle('is-booked', !!b.booked);
-    $('editinfo').textContent = b.booked ? 'Clase reservada: protegida. Requiere reprogramación controlada.' : b.proposed ? `${other.length} coincidencia(s). Puedes mover la propuesta o sustituir clases disponibles.` : 'Clase existente: conserva su identidad al moverla.';
-    $('timefields').hidden = !!b.booked;
-    $('delete').hidden = !!b.booked;
+        $(id).disabled = !!b.booked || Number(b.enrolled || 0) > 0;
+    $('saveattributes').disabled = !!b.booked || Number(b.enrolled || 0) > 0;
+    const hasReservations = Number(b.enrolled || 0) > 0;
+    $('togglebooking').textContent = (b.booked || hasReservations) ? 'Quitar reserva' : 'Marcar como reservada';
+    $('togglebooking').classList.toggle('is-booked', !!b.booked || hasReservations);
+    $('editinfo').textContent = (b.booked || hasReservations) ? 'Clase reservada: protegida. Requiere reprogramación controlada.' : b.proposed ? `${other.length} coincidencia(s). Puedes mover la propuesta o sustituir clases disponibles.` : 'Clase existente: conserva su identidad al moverla.';
+    $('timefields').hidden = !!b.booked || hasReservations;
+    $('delete').hidden = !!b.booked || hasReservations;
     $('delete').textContent = b.proposed ? 'Descartar propuesta' : 'Eliminar clase existente';
     const available = b.proposed ? other.filter(x => !x.proposed && !x.booked) : [];
     $('replace').hidden = !b.proposed || !batch;
@@ -746,12 +747,32 @@ function saveAttributes() {
     openEditor(identity(b));
     notify('Atributos de esta clase actualizados' + (batch ? ' provisionalmente.' : '.'), 'success');
 }
-function toggleBooking() {
+async function toggleBooking() {
     const b = findSelected();
     if (!b)
         return;
     const next = !b.booked;
-    if (Number(b.enrolled || 0) > 0) { notify('Esta clase tiene estudiantes inscritos. La cancelación requiere gestionar sus reservaciones.', 'warning'); return; }
+    if (Number(b.enrolled || 0) > 0) {
+        if (!remote || b.proposed || batch) { notify('Finalizá las operaciones pendientes antes de cancelar reservaciones.', 'warning'); return; }
+        const count = Number(b.enrolled);
+        if (!confirm(`¿Cancelar las ${count} reservación(es) de esta clase del ${pretty(b.date)}?`)) return;
+        if (!confirm('Confirmación final: se eliminarán todas las inscripciones de esta clase. La clase se conservará y sus cupos quedarán disponibles. ¿Continuar?')) return;
+        const veil = document.createElement('div');
+        veil.setAttribute('role', 'status');
+        veil.textContent = 'Cancelando reservaciones…';
+        Object.assign(veil.style, {position:'fixed', inset:'0', zIndex:'99999', background:'rgba(0,0,0,.50)', color:'#fff', display:'grid', placeItems:'center', fontSize:'1.2rem'});
+        document.body.append(veil);
+        root.inert = true;
+        try {
+            await staffApi.cancelClassReservations(b.id, count, staffToken());
+            alert('Reservaciones canceladas. La clase vuelve a estar disponible.');
+            location.reload();
+        } catch (error) {
+            alert(error.message);
+            location.reload();
+        }
+        return;
+    }
     if (!next && !confirm('¿Quitar la reserva manual de esta clase? En una versión con estudiantes inscritos, esto requerirá validar sus inscripciones.'))
         return;
     b.booked = next;
