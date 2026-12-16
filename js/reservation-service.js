@@ -26,12 +26,16 @@ export function reserveDemoClass({ teacherId, classId, name, email, subject, gra
   const studentEmail = String(email || '').trim().toLowerCase();
   if (studentName.length < 3 || studentName.length > 100) throw new Error('Ingresá tu nombre completo.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail) || studentEmail.length > 150) throw new Error('Ingresá un correo válido.');
-  if (!SUBJECTS.includes(subject) || !teacher.subjects.includes(subject)) throw new Error('La materia no está asignada a este profesor.');
   if (!['7','8','9','10','11','bachillerato'].includes(String(grade))) throw new Error('Seleccioná un nivel válido.');
   if (!['online','onsite'].includes(mode)) throw new Error('Seleccioná una modalidad válida.');
   const items = loadTeacherClasses(teacherId);
   const lesson = items.find(c => String(c.id) === String(classId));
   if (!lesson || !lesson.published) throw new Error('Esta clase ya no está publicada.');
+  if (lesson.bachillerato && lesson.bachilleratoSubject) {
+    const fixed = lesson.bachilleratoSubject === 'MAT' ? 'Matemática' : 'Ciencias';
+    if (![fixed, lesson.bachilleratoSubject].includes(subject)) throw new Error('Materia incompatible');
+    subject = fixed;
+  } else if (!SUBJECTS.includes(subject) || !teacher.subjects.includes(subject)) throw new Error('La materia no está asignada a este profesor.');
   if (lesson.bachillerato && String(grade) !== 'bachillerato') throw new Error('El nivel de esta clase es Bachillerato.');
   if (!lesson.bachillerato && String(grade) === 'bachillerato') throw new Error('Seleccioná el nivel correspondiente a esta clase.');
   if (mode !== (lesson.online ? 'online' : 'onsite')) throw new Error('La modalidad no corresponde a la clase publicada.');

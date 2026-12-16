@@ -29,7 +29,7 @@ export function installRemoteCalendarStore(store, {teacherId, revision, sync, on
     for(const x of items) store.classes.push({
       id:crypto.randomUUID(),teacherId,date:x.date,start:x.start,end:x.end,
       published:false,booked:!!x.booked,enrolled:0,label:'Disponible',
-      group:!!x.group,capacity:x.group?x.capacity:1,online:!!x.online,bachillerato:!!x.bachillerato
+      group:!!x.group,capacity:x.group?x.capacity:1,online:!!x.online,bachillerato:!!x.bachillerato,bachilleratoSubject:x.bachilleratoSubject || ""
     });
     store.persist();
   };

@@ -22,7 +22,7 @@ export function createStore(key = null) {
         id: nextId++, date: x.date, start: x.start, end: x.end,
         published: false, booked: !!x.booked, enrolled: 0, label: 'Disponible',
         group: !!x.group, capacity: x.group ? x.capacity : 1, online: !!x.online,
-        bachillerato: !!x.bachillerato
+        bachillerato:!!x.bachillerato,bachilleratoSubject:x.bachilleratoSubject || ""
       });
       this.persist();
     },

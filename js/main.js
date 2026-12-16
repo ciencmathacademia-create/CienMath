@@ -101,14 +101,16 @@ const bulkDelete = createBulkDelete({
 // ===========================================================================
 // 03 — Atributos de clase y controles del formulario
 // ===========================================================================
-const classAttrs = b => ({ group: !!b.group, capacity: b.group ? (Number.isInteger(Number(b.capacity)) && Number(b.capacity) >= 2 ? Number(b.capacity) : 2) : 1, online: !!b.online, bachillerato: !!b.bachillerato });
+const bachLabel = b => b.bachilleratoSubject === "MAT" ? "Bach. Matemáticas" : b.bachilleratoSubject === "CIE" ? "Bach. Ciencias" : "Bachillerato";
+const classAttrs = b => ({ group: !!b.group, capacity: b.group ? (Number.isInteger(Number(b.capacity)) && Number(b.capacity) >= 2 ? Number(b.capacity) : 2) : 1, online: !!b.online, bachillerato: !!b.bachillerato, bachilleratoSubject: b.bachilleratoSubject || "" });
 function readAttributes(prefix) {
     const group = $(prefix + 'group').checked, online = !$(prefix + 'online').checked;
-    const bachillerato = $(prefix + 'bachillerato').checked;
+    const bachilleratoSubject = $(prefix + 'bachillerato').checked ? 'MAT' : $(prefix + 'bachillerato-ciencias').checked ? 'CIE' : '';
+    const bachillerato = !!bachilleratoSubject || (prefix === 'edit-' && $('edit-bachillerato').dataset.legacy === 'true');
     const capacity = group ? Number($(prefix + 'capacity').value) : 1;
     if (group && (!Number.isInteger(capacity) || capacity < 2 || capacity > 999))
         return null;
-    return { group, capacity, online, bachillerato, booked: prefix === '' ? $('booked').checked : undefined };
+    return { group, capacity, online, bachillerato, bachilleratoSubject, booked: prefix === '' ? $('booked').checked : undefined };
 }
 function syncAttributeControls(prefix) {
     const group = $(prefix + 'group').checked;
@@ -284,6 +286,10 @@ function copySelection() {
         notify('Seleccioná clases, al menos un día y un rango Desde / Hasta válido.', 'warning');
         return;
     }
+    if (items.some(b => b.bachillerato && !b.bachilleratoSubject)) {
+        notify('Definí la materia de Bachillerato de las clases antiguas antes de copiarlas.', 'warning');
+        return;
+    }
     const span = Math.round((new Date(until + 'T12:00:00') - new Date(target + 'T12:00:00')) / 86400000);
     if (span > 1095) {
         notify('Máximo tres años por lote.', 'warning');
@@ -297,8 +303,8 @@ function copySelection() {
         if (!copyDays.includes(weekday(date)))
             continue;
         for (const b of items) {
-            const copy = { date, start: b.start, end: b.end, group: !!b.group, capacity: b.capacity, online: !!b.online, bachillerato: !!b.bachillerato, booked: false };
-            const key = [date, copy.start, copy.end, copy.group, copy.capacity, copy.online, copy.bachillerato].join('|');
+            const copy = { date, start: b.start, end: b.end, group: !!b.group, capacity: b.capacity, online: !!b.online, bachillerato: !!b.bachillerato, bachilleratoSubject: b.bachilleratoSubject || "", booked: false };
+            const key = [date, copy.start, copy.end, copy.group, copy.capacity, copy.online, copy.bachillerato, copy.bachilleratoSubject].join('|');
             if (!seen.has(key)) {
                 seen.add(key);
                 copies.push(copy);
@@ -372,12 +378,12 @@ function createCard(b, weekly, top, height) {
     if (attrs.bachillerato) {
         const bach = document.createElement('span');
         bach.className = 'bach-label';
-        bach.textContent = 'Bachillerato';
+        bach.textContent = bachLabel(attrs);
         meta.prepend(bach);
         el.classList.add('bach-class');
     }
     el.append(hour, tag, meta);
-    el.title = clock(b.start) + '–' + clock(b.end) + ' · ' + tag.textContent + ' · ' + (attrs.bachillerato ? 'Bachillerato · ' : '') + kind.textContent + ' · ' + mode.textContent;
+    el.title = clock(b.start) + '–' + clock(b.end) + ' · ' + tag.textContent + ' · ' + (attrs.bachillerato ? bachLabel(attrs) + ' · ' : '') + kind.textContent + ' · ' + mode.textContent;
     if (selectMode && !isNew)
         el.classList.toggle('direct-selected', selectedIds.has(b.id));
     if (bulkDelete.isActive() && !isNew) {
@@ -668,7 +674,7 @@ function submit(items, preserveAttrs = false) {
     const freeKeys = new Set(free.map(x => x.key));
     const pending = candidates.filter(x => !freeKeys.has(x.key));
     if (free.length)
-        store.add(free.map(({ date, start, end, group, capacity, online, bachillerato, booked }) => ({ date, start, end, group, capacity, online, bachillerato, booked })));
+        store.add(free.map(({ date, start, end, group, capacity, online, bachillerato, bachilleratoSubject, booked }) => ({ date, start, end, group, capacity, online, bachillerato, bachilleratoSubject, booked })));
     if (!pending.length) {
         render();
         notify(free.length + ' clases agregadas directamente al calendario.', 'success');
@@ -704,9 +710,11 @@ function openEditor(key) {
     $('edit-group').checked = attrs.group;
     $('edit-capacity').value = attrs.group ? attrs.capacity : 5;
     $('edit-online').checked = !attrs.online;
-    $('edit-bachillerato').checked = attrs.bachillerato;
+    $('edit-bachillerato').dataset.legacy = String(attrs.bachillerato && !attrs.bachilleratoSubject);
+    $('edit-bachillerato').checked = attrs.bachilleratoSubject === 'MAT';
+    $('edit-bachillerato-ciencias').checked = attrs.bachilleratoSubject === 'CIE';
     syncAttributeControls('edit-');
-    for (const id of ['edit-group', 'edit-capacity', 'edit-online', 'edit-bachillerato'])
+    for (const id of ['edit-group', 'edit-capacity', 'edit-online', 'edit-bachillerato', 'edit-bachillerato-ciencias'])
         $(id).disabled = !!b.booked || Number(b.enrolled || 0) > 0;
     $('saveattributes').disabled = !!b.booked || Number(b.enrolled || 0) > 0;
     const hasReservations = Number(b.enrolled || 0) > 0;
@@ -720,7 +728,7 @@ function openEditor(key) {
     $('replace').hidden = !b.proposed || !batch;
     $('replace').disabled = !available.length;
     $('replace').textContent = 'Reemplazar ' + available.length + ' clases disponibles';
-    $('feedback').textContent = batch ? 'Cambios provisionales hasta confirmar el lote.' : 'Cambios sobre el calendario actual.';
+    $('feedback').textContent = attrs.bachillerato && !attrs.bachilleratoSubject ? 'Bachillerato anterior sin materia definida. Seleccioná Matemáticas o Ciencias para actualizarlo.' : batch ? 'Cambios provisionales hasta confirmar el lote.' : 'Cambios sobre el calendario actual.';
     $('floating').hidden = false;
     render();
 }
@@ -742,7 +750,7 @@ function saveAttributes() {
         $('feedback').textContent = 'El cupo grupal debe ser un número entero entre 2 y 999.';
         return;
     }
-    Object.assign(b, { group: attrs.group, capacity: attrs.capacity, online: attrs.online, bachillerato: attrs.bachillerato });
+    Object.assign(b, { group: attrs.group, capacity: attrs.capacity, online: attrs.online, bachillerato: attrs.bachillerato, bachilleratoSubject: attrs.bachilleratoSubject });
     if (!batch) store.persist();
     openEditor(identity(b));
     notify('Atributos de esta clase actualizados' + (batch ? ' provisionalmente.' : '.'), 'success');
@@ -838,7 +846,7 @@ function addFree() {
         return;
     }
     store.replace(batch.existing);
-    store.add(free.map(({ date, start, end, group, capacity, online, bachillerato, booked }) => ({ date, start, end, group, capacity, online, bachillerato, booked })));
+    store.add(free.map(({ date, start, end, group, capacity, online, bachillerato, bachilleratoSubject, booked }) => ({ date, start, end, group, capacity, online, bachillerato, bachilleratoSubject, booked })));
     const keys = new Set(free.map(x => x.key));
     batch.existing = clone(store.classes);
     batch.proposals = batch.proposals.filter(x => !keys.has(x.key));
@@ -855,7 +863,7 @@ function confirmBatch() { if (!batch)
     return; const arr = all(); if (arr.some((a, i) => arr.some((b, j) => j > i && overlap(a, b)))) {
     notify('Quedan coincidencias. Resuélvelas antes de confirmar.', 'warning');
     return;
-} store.replace(batch.existing); store.add(batch.proposals.map(({ date, start, end, group, capacity, online, bachillerato, booked }) => ({ date, start, end, group, capacity, online, bachillerato, booked }))); batch = null; closeEditor(); notify('Cambios confirmados: clases existentes conservan sus identificadores.', 'success'); }
+} store.replace(batch.existing); store.add(batch.proposals.map(({ date, start, end, group, capacity, online, bachillerato, bachilleratoSubject, booked }) => ({ date, start, end, group, capacity, online, bachillerato, bachilleratoSubject, booked }))); batch = null; closeEditor(); notify('Cambios confirmados: clases existentes conservan sus identificadores.', 'success'); }
 function cancelBatch() { batch = null; closeEditor(); notify('Cancelado: todas las clases originales permanecen intactas.'); }
 
 // ===========================================================================
@@ -951,6 +959,10 @@ $('booked').addEventListener('change', () => syncAttributeControls(''));
 for (const prefix of ['', 'edit-'])
     for (const kind of ['group', 'online'])
         $(prefix + kind).addEventListener('change', () => syncAttributeControls(prefix));
+for (const prefix of ['', 'edit-']) {
+    for (const [id, other] of [['bachillerato','bachillerato-ciencias'],['bachillerato-ciencias','bachillerato']])
+        $(prefix + id).addEventListener('change', () => { delete $(prefix + 'bachillerato').dataset.legacy; if ($(prefix + id).checked) $(prefix + other).checked = false; });
+}
 $('saveattributes').onclick = saveAttributes;
 $('togglebooking').onclick = toggleBooking;
 $('closeedit').onclick = closeEditor;

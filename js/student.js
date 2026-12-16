@@ -11,6 +11,7 @@ import { fetchStudentCatalog, submitStudentReservation, studentBackendEnabled } 
 import { reservationConfirmation } from './reservation-confirmation.js';
 import { staffToken, verifiedStaff } from './staff-auth.js';
 
+const bachLabel = b => b.bachilleratoSubject === 'MAT' ? 'Bachillerato Matemáticas' : b.bachilleratoSubject === 'CIE' ? 'Bachillerato Ciencias' : 'Bachillerato';
 const $ = id => document.getElementById(id);
 
 // La navegación privada solo aparece tras validar la sesión con el servidor.
@@ -88,6 +89,10 @@ function openBooking(item) {
     const teacherRecord = teachers.find(t => t.id === item.teacherId);
     const subjectSelect = $('student-subject');
     for (const option of subjectSelect.options) option.disabled = !!option.value && !teacherRecord?.subjects.includes(option.value);
+    const fixed = !!(item.bachillerato && item.bachilleratoSubject);
+    subjectSelect.hidden = fixed;
+    subjectSelect.disabled = fixed;
+    document.querySelector('label[for="student-subject"]').hidden = fixed;
     const grade = $('student-grade');
     const gradeLabel = document.querySelector('label[for="student-grade"]');
     grade.value = item.bachillerato ? 'bachillerato' : '';
@@ -105,7 +110,7 @@ function openBooking(item) {
         ['Hora de inicio', clock(item.start)],
         ['Hora de finalización', clock(item.end)],
         ['Profesor', teacher],
-        ['Tipo de clase', `${item.bachillerato ? 'Bachillerato · ' : ''}${placesText(item)}`]
+        ['Tipo de clase', `${item.bachillerato ? bachLabel(item) + ' · ' : ''}${placesText(item)}`]
     ];
     for (const [label, value] of details) {
         const row = document.createElement('div');
@@ -132,7 +137,7 @@ function createStudentCard(item, _weekly, top, height) {
     card.disabled = closed;
     const state = closed ? 'Reservada' : 'Disponible';
     const texts = item.bachillerato
-        ? [`${clock(item.start)}–${clock(item.end)}`, 'Bachillerato', state, placesText(item)]
+        ? [`${clock(item.start)}–${clock(item.end)}`, bachLabel(item), state, placesText(item)]
         : item.group
             ? [`${clock(item.start)}–${clock(item.end)}`, state, 'Grupal', `${Number(item.enrolled || 0)}/${item.capacity} cupos`]
             : [`${clock(item.start)}–${clock(item.end)}`, state, 'Individual'];
@@ -255,7 +260,7 @@ $('student-booking-form').addEventListener('submit', async event => {
             teacherId: lesson.teacherId,
             classId: studentBackendEnabled() ? lesson.id : lesson.id.split(':').slice(-1)[0],
             name: $('student-name').value, email: $('student-email').value,
-            subject: $('student-subject').value,
+            subject: lesson.bachilleratoSubject || $('student-subject').value,
             grade: lesson.bachillerato ? 'bachillerato' : $('student-grade').value,
             mode: document.querySelector('input[name=mode]:checked')?.value
         });
