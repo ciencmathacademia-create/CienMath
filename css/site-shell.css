@@ -115,3 +115,15 @@
 
 /* CienMath: contraste de portada en pantallas estrechas, tema claro. */
 @media(max-width:980px){:root:not(.dark) .hero-glow{background:linear-gradient(90deg,rgba(248,253,253,.94),rgba(248,253,253,.36))}}
+
+/* Contacto de tutoras y tutores: exclusivamente en el pie de la portada. */
+body[data-cm-page="index"] .cm-footer .footer-contact{display:flex;flex-direction:column;gap:4px;max-width:100%}
+body[data-cm-page="index"] .cm-footer .footer-contact strong{font-size:13px;margin-bottom:2px}
+body[data-cm-page="index"] .cm-footer .footer-contact a{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:36px;padding:5px 9px;border:1px solid var(--edge);border-radius:8px;text-decoration:none;transition:border-color .2s}
+body[data-cm-page="index"] .cm-footer .footer-contact a span:first-of-type{font-size:12px;font-weight:650;color:var(--ink)}
+body[data-cm-page="index"] .cm-footer .footer-contact a span:last-child{font-size:12px;white-space:nowrap;color:#087f76;font-weight:650}
+:root.dark body[data-cm-page="index"] .cm-footer .footer-contact a span:last-child{color:var(--accent)}
+body[data-cm-page="index"] .cm-footer .footer-contact a:hover{border-color:var(--accent)}
+@media(max-width:680px){body[data-cm-page="index"] .cm-footer .footer-contact{width:min(100%,320px)}body[data-cm-page="index"] .cm-footer .footer-contact a{min-height:44px}}
+
+body[data-cm-page="index"] .cm-footer .footer-whatsapp-icon{display:block;box-sizing:border-box;width:22px;height:22px;padding:4px;border-radius:50%;background:#087f5b;color:#fff}
