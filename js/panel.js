@@ -23,7 +23,7 @@ const adminMode = document.getElementById('panel-admin-mode');
 adminMode.hidden = !isAdmin;
 teacherMode.hidden = isAdmin;
 if (!isAdmin) {
-  document.title = 'CienMath | Panel del profesor';
+  document.title = 'CienMat | Panel del profesor';
   document.getElementById('panel-role-label').textContent = 'Profesor';
   document.getElementById('panel-teacher-name').textContent = profile.name;
   document.getElementById('panel-teacher-calendar').href = `horarios.html?profesor=${encodeURIComponent(profile.id)}`;

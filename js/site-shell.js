@@ -12,8 +12,8 @@
   if (!page || !headerSlot || !footerSlot) return;
 
   const mark = (home = 'index.html') => `
-    <a class="cm-brand" href="${home}" aria-label="CienMath · Sitio público">
-      <img src="assets/cienmath-marca.png" alt="Academia Virtual CienMath" width="1748" height="518">
+    <a class="cm-brand" href="${home}" aria-label="CienMat · Sitio público">
+      <img src="assets/cienmath-marca.png" alt="Academia Virtual CienMat" width="1748" height="518">
     </a>`;
   const theme = (extra = '') => `<button class="${extra ? 'btn icon ' + extra : 'theme-control'}" data-theme-toggle type="button" aria-label="Cambiar tema">☾</button>`;
   const link = (href, label, extra = 'btn site-back') => `<a class="${extra}" href="${href}">${label}</a>`;
@@ -41,7 +41,8 @@
     } else if (page === 'panel') {
       actions = `<div class="panel-header-actions"><span class="panel-admin-name" id="panel-role-label">Administración</span>${publicLink('access-button')}${theme()}${logout('access-button','panel-logout')}</div>`;
     }
-    return `<header class="lobby-header cm-header"${page === 'index' ? ' id="inicio"' : ''}><div class="header-inner">${mark(page === 'index' ? '#inicio' : 'index.html')}${actions}</div></header>`;
+    const subtitle = page === 'index' ? '<p class="header-caption">Academia especializada en la enseñanza de ciencias naturales y matemáticas · clases virtuales y a domicilio.</p>' : '';
+    return `<header class="lobby-header cm-header"${page === 'index' ? ' id="inicio"' : ''}><div class="header-inner">${mark(page === 'index' ? '#inicio' : 'index.html')}${subtitle}${actions}</div></header>`;
   }
   function toolHeader() {
     const cls = page === 'profesores' ? 'teachers-top' : page === 'estudiantes' ? 'student-top' : '';
@@ -61,8 +62,8 @@
       ? `<div class="footer-links"><a href="#inicio">Inicio</a><a href="#programas">Programas</a><a href="#informacion">Información</a></div>`
       : `<div class="footer-links"><a href="index.html">Inicio</a><a href="estudiantes.html">Horarios</a></div>`;
     return `<footer class="cm-footer lobby-footer" aria-label="Pie institucional"><div class="footer-inner">
-      <div><strong>CienMath</strong><span>Academia Virtual · Aprender con método, avanzar con seguridad.</span></div>
-      ${links}<small>© 2026 CienMath</small>
+      <div><strong>CienMat</strong><span>Academia Virtual · Aprender es avanzar. Hagámoslo con método.</span></div>
+      ${links}<small>© 2026 CienMat</small>
     </div></footer>`;
   }
   headerSlot.outerHTML = ['index','acceso','panel'].includes(page) ? institutionalHeader() : toolHeader();

@@ -20,7 +20,7 @@ export function normalizeClass(record) {
 }
 async function request({ action, data, idToken }) {
   if (!backendEnabled()) throw new Error('Backend sin configurar');
-  if (typeof idToken !== 'string' || !idToken) throw new Error('Iniciá sesión con Google para administrar CienMath');
+  if (typeof idToken !== 'string' || !idToken) throw new Error('Iniciá sesión con Google para administrar CienMat');
   const response = await fetch(BACKEND_URL, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, data, idToken }), redirect: 'follow'

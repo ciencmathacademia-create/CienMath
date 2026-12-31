@@ -6,7 +6,7 @@ import { renderGoogleLogin, verifiedStaff } from './staff-auth.js';
 if (backendEnabled()) {
   const form = document.getElementById('access-form');
   form.replaceChildren();
-  const title = document.createElement('p'); title.textContent = 'Ingresá con la cuenta Google autorizada por CienMath.';
+  const title = document.createElement('p'); title.textContent = 'Ingresá con la cuenta Google autorizada por CienMat.';
   const login = document.createElement('div');
   const status = document.createElement('p'); status.id = 'access-feedback'; status.setAttribute('role','status');
   form.append(title, login, status);

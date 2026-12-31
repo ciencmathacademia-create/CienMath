@@ -1,7 +1,7 @@
 /** Presentación del resultado; el correo no condiciona la reserva registrada. */
 export function reservationConfirmation(remote, notification) {
   if (!remote) return { status: 'El cupo quedó reservado en este navegador.', notice: 'No se enviaron correos reales.' };
-  const status = 'Tu reservación quedó registrada en CienMath.';
+  const status = 'Tu reservación quedó registrada en CienMat.';
   const { attempted, failed } = notification || {};
   let notice = 'No se pudo verificar el estado de los correos. Tu reservación sigue confirmada.';
   if (Number.isInteger(attempted) && Number.isInteger(failed) && attempted >= 0 && failed >= 0) {

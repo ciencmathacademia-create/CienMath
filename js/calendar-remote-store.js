@@ -8,7 +8,7 @@ export function installRemoteCalendarStore(store, {teacherId, revision, sync, on
   let scheduled = false, saving = false, failed = false;
   const veil = document.createElement('div');
   veil.setAttribute('role','status'); veil.setAttribute('aria-live','polite');
-  veil.textContent = 'Guardando cambios en CienMath…';
+  veil.textContent = 'Guardando cambios en CienMat…';
   Object.assign(veil.style, {position:'fixed',inset:'0',zIndex:'99999',background:'rgba(0,0,0,.50)',color:'#fff',display:'none',placeItems:'center',fontSize:'1.2rem',fontWeight:'600',textAlign:'center',padding:'24px'});
   document.body.append(veil);
   const show = value => {veil.style.display = value ? 'grid' : 'none';};
